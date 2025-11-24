@@ -2342,6 +2342,16 @@ bool mgmt_vty_read_configs(void)
 
 	zlog_info("mgmtd: finished reading config files");
 
+	/* Create marker file to signal bgpcfgd that configuration is complete. */
+	FILE *marker = fopen("/tmp/mgmtd_config_done", "w");
+	if (marker) {
+		fclose(marker);
+		zlog_info("mgmtd: configuration loading complete, marker file created: /tmp/mgmtd_config_done");
+	} else {
+		zlog_warn("mgmtd: failed to create marker file /tmp/mgmtd_config_done: %s",
+			  strerror(errno));
+	}
+
 	return true;
 }
 
